@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>คู่มือการต่อวงจร เครื่องสาวไหม (Silk QC)</title>
+    <style>
+        body {
+            font-family: 'Sarabun', 'Tahoma', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2980b9;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        ul {
+            list-style-type: square;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .warning {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-left: 4px solid #f5c6cb;
+            margin-top: 20px;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛠️ สรุปรายการต่อสายไฟ เครื่องสาวไหม (อัปเดตล่าสุด)</h1>
+        
+        <h2>⚡ 1. ระบบไฟเลี้ยง (Power Supply)</h2>
+        <ul>
+            <li><span class="highlight">Adapter 5V / 3A:</span> เสียบเข้า Raspberry Pi (Pi จะจ่ายไฟให้จอ TFT, กล้อง)</li>
+            <li><span class="highlight">Power Supply 12V:</span> เสียบปลั๊กแยกต่างหาก (เตรียมสายบวก/ลบ เอาไว้จ่ายไฟให้มอเตอร์)</li>
+            <li><span class="highlight">สาย USB OTG:</span> เสียบจาก Raspberry Pi ไปเข้า Arduino (เป็นทั้งไฟเลี้ยง 5V และสายข้อมูล)</li>
+        </ul>
+
+        <h2>🔀 2. จุดกระจายไฟ 5V/GND (Terminal Block)</h2>
+        <p>สร้างจุดพ่วงสายจากบอร์ด Arduino ไปยัง Terminal Block เพื่อให้มีรูเสียบเพียงพอ:</p>
+        <ul>
+            <li><strong>โซนซ้าย (5V):</strong> ลากสายจากพิน <span class="highlight">5V</span> ของ Arduino มาขันน็อต แล้วจัมพ์พ่วงกันให้ได้ 4-5 รู</li>
+            <li><strong>โซนขวา (GND):</strong> ลากสายจากพิน <span class="highlight">GND</span> ของ Arduino มาขันน็อต แล้วจัมพ์พ่วงกันให้ได้ 4-5 รู</li>
+        </ul>
+
+        <h2>⚙️ 3. ภาคกำลัง (Motor + PWM + Relay 30A)</h2>
+        <p><em>ใช้สายไฟเส้นหนาๆ และใช้ไฟจาก Power Supply 12V เท่านั้น</em></p>
+        <ul>
+            <li><strong>ไฟบวกเข้า Relay:</strong> ลากสายขั้วบวก (+) 12V ไปเข้าช่อง <span class="highlight">COM</span> ของ Relay</li>
+            <li><strong>ไฟบวกไป PWM:</strong> ลากสายจากช่อง <span class="highlight">NO</span> ของ Relay ไปเข้าช่อง <span class="highlight">Power +</span> ของตัวปรับสปีด (PWM)</li>
+            <li><strong>ไฟลบเข้า PWM:</strong> ลากสายขั้วลบ (-) 12V ไปเข้าช่อง <span class="highlight">Power -</span> ของ PWM โดยตรง</li>
+            <li><strong>ขับมอเตอร์:</strong> ลากสายจาก <span class="highlight">Motor +</span> และ <span class="highlight">Motor -</span> ของ PWM ไปเข้ามอเตอร์ MY1016Z</li>
+            <li><strong>สายสัญญาณ Relay:</strong> ขา IN/CH1 ต่อเข้า <span class="highlight">พิน 7</span> ของ Arduino (ไฟเลี้ยง Relay ต่อเข้า Terminal Block 5V/GND)</li>
+        </ul>
+
+        <h2>📟 4. ภาคเซ็นเซอร์และหน้าจอ (ต่อเข้า Arduino)</h2>
+        <ul>
+            <li><strong>เซ็นเซอร์นับรอบ (Hall Sensor):</strong> ขาสัญญาณ (OUT) ต่อเข้า <span class="highlight">พิน 5</span></li>
+            <li><strong>จอตัวเลข 1 (เป้าหมาย):</strong> CLK ต่อ <span class="highlight">พิน 4</span> | DIO ต่อ <span class="highlight">พิน 6</span></li>
+            <li><strong>จอตัวเลข 2 (รอบปัจจุบัน):</strong> CLK ต่อ <span class="highlight">พิน 9</span> | DIO ต่อ <span class="highlight">พิน 10</span></li>
+            <li><strong>Keypad 4x4 (แถวแนวนอน R1-R4):</strong> เสียบพิน <span class="highlight">A0, A1, A2, A3</span></li>
+            <li><strong>Keypad 4x4 (แถวแนวตั้ง C1-C4):</strong> เสียบพิน <span class="highlight">A4, A5, พิน 2, พิน 3</span></li>
+            <li><em>หมายเหตุ: หลอดไฟ LED (พิน 11, 12, 13) ถูกตัดออกตามความต้องการ ไม่ต้องต่อสายใดๆ</em></li>
+        </ul>
+
+        <div class="warning">
+            <strong>⚠️ ข้อควรระวัง:</strong><br>
+            ห้ามนำขั้วลบ (GND) ของไฟ 12V มาเชื่อมต่อกับ GND ของฝั่ง 5V (Arduino) เด็ดขาด วงจรทั้งสองฝั่งต้องแยกจากกันโดยมี Relay เป็นตัวคั่นกลางเท่านั้น
+        </div>
+        
+        <div class="footer">
+            พิมพ์เอกสารนี้โดยกด Ctrl + P (หรือ Cmd + P บน Mac) แล้วเลือก "Save as PDF"
+        </div>
+    </div>
+</body>
+</html>
